@@ -20,6 +20,17 @@ from `uv.lock`:
 make install    # uv sync --locked
 ```
 
+## Development checks
+
+Run `make install-hooks` once per clone. On each commit, pre-commit checks
+staged files and runs Ruff. If a hook edits files, review the diff, stage
+the intended changes and retry the commit.
+
+Run `make pre-commit` to check all tracked files before pushing. The required
+`Lint (pre-commit)` job runs the same checks on pull requests and pushes to
+`main` and `develop`. CI reports failures and shows the diff. It never pushes
+fixes back to your branch.
+
 ## Configuration
 
 Hosts, their groups and their target directories live in `git-manager.yaml` (gitignored).
