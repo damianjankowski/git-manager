@@ -22,50 +22,19 @@ jobs:
     name: Lint (pre-commit)
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    permissions:
-      contents: write # needed for auto-commit on same-repo refs
+
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.head_ref || github.ref_name }}
+          persist-credentials: false
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          python-version: "3.14"
-          cache: pip
-
-      - name: Install pre-commit
-        run: pip install pre-commit
-
-      - name: Cache pre-commit environments
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/pre-commit
-          key: pre-commit-${{ runner.os }}-py3.14-${{ hashFiles('.pre-commit-config.yaml') }}
-          restore-keys: |
-            pre-commit-${{ runner.os }}-py3.14-
+          version: "0.12.23"
+          python-version: "3.14.7"
+          enable-cache: true
 
       - name: Run pre-commit
-        id: precommit
-        run: pre-commit run --all-files --show-diff-on-failure --color always
-        continue-on-error: true
-
-      - name: Auto-commit pre-commit fixes
-        id: autocommit
-        if: >-
-          steps.precommit.outcome == 'failure' &&
-          (github.event_name == 'push' ||
-           github.event.pull_request.head.repo.full_name == github.repository)
-        uses: stefanzweifel/git-auto-commit-action@v5
-        with:
-          commit_message: "chore: apply pre-commit fixes [skip ci]"
-
-      - name: Fail if pre-commit reported unfixable issues
-        if: >-
-          steps.precommit.outcome == 'failure' &&
-          steps.autocommit.outputs.changes_detected != 'true'
-        run: |
-          echo "::error::pre-commit failed and no fixes could be auto-applied. Run 'pre-commit run --all-files' locally."
-          exit 1
+        run: uv run --locked pre-commit run --all-files --show-diff-on-failure

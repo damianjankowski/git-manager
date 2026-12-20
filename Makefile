@@ -68,10 +68,14 @@ clean: ## Clean environment by removing specific files and directories.
 	@find . -name 'Thumbs.db' -exec rm -rf {} +
 	@find . -name '*~' -exec rm -rf {} +
 
+.PHONY: install-hooks
+install-hooks: ## Install the pre-commit hook in this clone.
+	uv run --locked pre-commit install --install-hooks
+
 .PHONY: pre-commit
 pre-commit: ## Run pre-commit checks on all files.
 	@echo -e "${COLOR_RED}Running pre-commit checks...${COLOR_RESET}"
-	uv run pre-commit run --all-files
+	uv run --locked pre-commit run --all-files --show-diff-on-failure
 
 ##@ Ops
 # -----------------------------------------------------------------------------
